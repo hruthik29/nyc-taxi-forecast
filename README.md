@@ -1,5 +1,7 @@
 # curbcast
 
+[![ci](https://github.com/hruthik29/curbcast/actions/workflows/ci.yml/badge.svg)](https://github.com/hruthik29/curbcast/actions/workflows/ci.yml)
+
 Forecasts yellow taxi pickups for each New York taxi zone over the next hour, in 15-minute steps.
 Pickups arrive through Kafka, Spark counts them, and an API serves forecasts from a LightGBM
 model that had to beat simple rules to be put in service.
