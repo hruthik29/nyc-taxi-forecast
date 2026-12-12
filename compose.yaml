@@ -1,0 +1,56 @@
+x-app: &app
+  build: .
+  image: curbcast
+  environment:
+    CURBCAST_BROKERS: kafka:9092
+    CURBCAST_DATABASE: postgresql+psycopg://curbcast:curbcast@postgres/curbcast
+  volumes: ["state:/state", "./data/raw:/state/data/raw:ro"]
+  depends_on:
+    postgres: { condition: service_healthy }
+    kafka: { condition: service_healthy }
+
+services:
+  kafka:
+    image: apache/kafka:4.1.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_HEAP_OPTS: -Xmx512m
+    healthcheck:
+      test: /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: curbcast, POSTGRES_PASSWORD: curbcast } # local use only
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: pg_isready -U curbcast
+      interval: 2s
+      retries: 20
+
+  stream:
+    <<: *app
+    command: stream
+    restart: on-failure
+
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+
+  # docker compose run --rm cli history | train | seed | replay
+  cli:
+    <<: *app
+    profiles: [cli]
+
+volumes:
+  state:
+  postgres:

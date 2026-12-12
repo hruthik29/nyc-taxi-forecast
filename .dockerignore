@@ -1,0 +1,7 @@
+.venv
+.git
+data
+mlruns
+*.db
+**/__pycache__
+.*_cache

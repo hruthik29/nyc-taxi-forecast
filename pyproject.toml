@@ -1,0 +1,52 @@
+[project]
+name = "curbcast"
+version = "0.1.0"
+description = "Taxi demand forecasts per NYC zone, from a Kafka stream to a served model"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+authors = [{ name = "Hruthik Narayan Sarva" }]
+dependencies = [
+  "confluent-kafka>=2.6",
+  "fastapi>=0.115",
+  "lightgbm>=4.5",
+  "mlflow>=3.1",
+  "numpy>=2",
+  "pandas>=2.2,<3",
+  "psycopg[binary]>=3.2",
+  "pyarrow>=17",
+  "pyspark>=4.0",
+  "scipy>=1.14",
+  "sqlalchemy>=2",
+  "uvicorn>=0.30",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27"]
+
+[project.scripts]
+curbcast = "curbcast.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/curbcast"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+packages = ["curbcast"]
+
+[[tool.mypy.overrides]]
+module = ["lightgbm.*", "pandas.*", "pyarrow.*", "mlflow.*", "confluent_kafka.*", "pyspark.*", "scipy.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
