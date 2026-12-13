@@ -20,7 +20,7 @@ import pandas as pd
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from curbcast.zones import ZONE_IDS
+from nyc_taxi_forecast.zones import ZONE_IDS
 
 WINDOW = "15 minutes"
 
@@ -30,7 +30,7 @@ EVENT = "id string, picked_up_at timestamp, zone int"
 def session(*, kafka: bool = False, memory: str = "2g") -> SparkSession:
     os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
     builder = (
-        SparkSession.builder.appName("curbcast")
+        SparkSession.builder.appName("nyc-taxi-forecast")
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.driver.memory", memory)
         .config("spark.sql.execution.arrow.pyspark.enabled", "true")

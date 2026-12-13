@@ -11,9 +11,9 @@ RUN uv sync --frozen --no-dev
 RUN useradd --create-home app && mkdir -p /state/data/raw && chown -R app /state
 USER app
 # Fetch Spark's Kafka connector now, so a restart does not depend on Maven Central.
-RUN /app/.venv/bin/python -c "from curbcast.demand import session; session(kafka=True).stop()"
+RUN /app/.venv/bin/python -c "from nyc_taxi_forecast.demand import session; session(kafka=True).stop()"
 # MLflow writes ./mlruns beside its database, so run from the directory that is kept.
 WORKDIR /state
-ENV PATH=/app/.venv/bin:$PATH CURBCAST_DATA=/state/data MLFLOW_TRACKING_URI=sqlite:////state/mlflow.db
-ENTRYPOINT ["curbcast"]
+ENV PATH=/app/.venv/bin:$PATH TAXI_DATA=/state/data MLFLOW_TRACKING_URI=sqlite:////state/mlflow.db
+ENTRYPOINT ["nyc-taxi-forecast"]
 CMD ["serve", "--host", "0.0.0.0"]

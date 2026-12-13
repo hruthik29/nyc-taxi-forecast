@@ -13,9 +13,9 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
-from curbcast import zones
-from curbcast.features import HORIZONS, MIN_HISTORY, STEP, Floats, Panel, build
-from curbcast.store import Store
+from nyc_taxi_forecast import zones
+from nyc_taxi_forecast.features import HORIZONS, MIN_HISTORY, STEP, Floats, Panel, build
+from nyc_taxi_forecast.store import Store
 
 
 class NotReady(Exception):
@@ -71,7 +71,9 @@ class Forecaster:
 
 
 def create_app(connect: Callable[[], Forecaster]) -> FastAPI:
-    app = FastAPI(title="curbcast", description="Yellow taxi pickups expected per NYC zone.")
+    app = FastAPI(
+        title="nyc-taxi-forecast", description="Yellow taxi pickups expected per NYC zone."
+    )
     forecaster, names = connect(), zones.names()
 
     def latest() -> _Latest:

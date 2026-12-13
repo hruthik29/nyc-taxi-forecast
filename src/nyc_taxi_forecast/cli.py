@@ -1,4 +1,4 @@
-"""curbcast history | backtest | train | seed | stream | replay | serve"""
+"""nyc-taxi-forecast history | backtest | train | seed | stream | replay | serve"""
 
 from __future__ import annotations
 
@@ -9,22 +9,22 @@ from pathlib import Path
 import pandas as pd
 
 # Heavy imports (Spark, LightGBM, MLflow) stay inside the command that needs them.
-DATA = Path(os.environ.get("CURBCAST_DATA", "data"))
-BROKERS = os.environ.get("CURBCAST_BROKERS", "localhost:9092")
-TOPIC = os.environ.get("CURBCAST_TOPIC", "pickups")
-DATABASE = os.environ.get("CURBCAST_DATABASE", "sqlite:///curbcast.db")
+DATA = Path(os.environ.get("TAXI_DATA", "data"))
+BROKERS = os.environ.get("TAXI_BROKERS", "localhost:9092")
+TOPIC = os.environ.get("TAXI_TOPIC", "pickups")
+DATABASE = os.environ.get("TAXI_DATABASE", "sqlite:///nyc_taxi_forecast.db")
 MLFLOW = os.environ.get("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
 
 
 def _counts() -> pd.DataFrame:
     file = DATA / "demand.parquet"
     if not file.exists():
-        raise SystemExit("no history yet: run `curbcast history` first")
+        raise SystemExit("no history yet: run `nyc-taxi-forecast history` first")
     return pd.read_parquet(file)
 
 
 def history(_: argparse.Namespace) -> None:
-    from curbcast import demand
+    from nyc_taxi_forecast import demand
 
     counts = demand.history(demand.session(), (DATA / "raw").glob("*.parquet"))
     counts.to_parquet(DATA / "demand.parquet")
@@ -32,8 +32,8 @@ def history(_: argparse.Namespace) -> None:
 
 
 def backtest(args: argparse.Namespace) -> None:
-    from curbcast import model
-    from curbcast.features import Panel
+    from nyc_taxi_forecast import model
+    from nyc_taxi_forecast.features import Panel
 
     scores = model.backtest(Panel.from_counts(_counts()), args.months, sample=args.sample)
     for by in ("month", "minutes_ahead"):
@@ -44,8 +44,8 @@ def backtest(args: argparse.Namespace) -> None:
 def train(args: argparse.Namespace) -> None:
     import mlflow
 
-    from curbcast import model
-    from curbcast.features import Panel
+    from nyc_taxi_forecast import model
+    from nyc_taxi_forecast.features import Panel
 
     mlflow.set_tracking_uri(MLFLOW)
     counts = _counts()
@@ -57,7 +57,7 @@ def train(args: argparse.Namespace) -> None:
 
 
 def seed(args: argparse.Namespace) -> None:
-    from curbcast.store import Store
+    from nyc_taxi_forecast.store import Store
 
     counts = _counts()
     start = args.before - pd.Timedelta(days=args.days)
@@ -67,8 +67,8 @@ def seed(args: argparse.Namespace) -> None:
 
 
 def stream(_: argparse.Namespace) -> None:
-    from curbcast import demand
-    from curbcast.store import Store
+    from nyc_taxi_forecast import demand
+    from nyc_taxi_forecast.store import Store
 
     query = demand.stream(
         demand.session(kafka=True),
@@ -81,7 +81,7 @@ def stream(_: argparse.Namespace) -> None:
 
 
 def replay(args: argparse.Namespace) -> None:
-    from curbcast import replay as source
+    from nyc_taxi_forecast import replay as source
 
     file = DATA / "raw" / f"yellow_tripdata_{args.start:%Y-%m}.parquet"
     events = source.trips(file, args.start, args.start + pd.Timedelta(hours=args.hours))
@@ -94,9 +94,9 @@ def serve(args: argparse.Namespace) -> None:
     import mlflow
     import uvicorn
 
-    from curbcast import model
-    from curbcast.api import Forecaster, create_app
-    from curbcast.store import Store
+    from nyc_taxi_forecast import model
+    from nyc_taxi_forecast.api import Forecaster, create_app
+    from nyc_taxi_forecast.store import Store
 
     mlflow.set_tracking_uri(MLFLOW)
     app = create_app(lambda: Forecaster(Store(DATABASE), model.load()))
@@ -104,7 +104,7 @@ def serve(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="curbcast")
+    parser = argparse.ArgumentParser(prog="nyc-taxi-forecast")
     commands = parser.add_subparsers(required=True)
 
     commands.add_parser("history", help="count pickups in data/raw").set_defaults(run=history)

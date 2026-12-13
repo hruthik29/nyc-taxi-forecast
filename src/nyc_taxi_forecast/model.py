@@ -14,7 +14,7 @@ from mlflow.exceptions import MlflowException
 from mlflow.tracking import MlflowClient
 from scipy.special import gammaln
 
-from curbcast.features import (
+from nyc_taxi_forecast.features import (
     CATEGORICAL,
     HORIZONS,
     MIN_HISTORY,
@@ -25,7 +25,7 @@ from curbcast.features import (
     build,
 )
 
-NAME = "curbcast"
+NAME = "nyc-taxi-forecast"
 CHAMPION = "champion"
 PARAMS: dict[str, Any] = {
     "objective": "poisson",
@@ -159,7 +159,7 @@ def backtest(panel: Panel, months: int, **options: int) -> pd.DataFrame:
     for back in range(months, 0, -1):
         start, end = stop - pd.DateOffset(months=back), stop - pd.DateOffset(months=back - 1)
         booster = train(panel, start, **options)
-        scores = score(panel, start, end, {"curbcast": booster.predict, **BASELINES}, "curbcast")
+        scores = score(panel, start, end, {"model": booster.predict, **BASELINES}, "model")
         results.append(scores.assign(month=f"{start:%Y-%m}"))
     return pd.concat(results, ignore_index=True)
 

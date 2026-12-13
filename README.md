@@ -1,6 +1,6 @@
-# curbcast
+# nyc-taxi-forecast
 
-[![ci](https://github.com/hruthik29/curbcast/actions/workflows/ci.yml/badge.svg)](https://github.com/hruthik29/curbcast/actions/workflows/ci.yml)
+[![ci](https://github.com/hruthik29/nyc-taxi-forecast/actions/workflows/ci.yml/badge.svg)](https://github.com/hruthik29/nyc-taxi-forecast/actions/workflows/ci.yml)
 
 Forecasts yellow taxi pickups for each New York taxi zone over the next hour, in 15-minute steps.
 Pickups arrive through Kafka, Spark counts them, and an API serves forecasts from a LightGBM
@@ -12,15 +12,31 @@ trip files ──> Spark (batch) ──> train ──> MLflow registry ──┐
 trips ──> Kafka ──> Spark (stream) ──> Postgres ──────────> API
 ```
 
+![Forecast and actual pickups in three zones over one day](docs/one-day.png)
+
+Each point is the number of pickups over the following hour. The model was trained on data from before June. It follows the daily
+pattern closely and misses JFK's sudden afternoon peak.
+
+## At a glance
+
+| | |
+|---|---|
+| **Problem** | Knowing where taxis will be needed in the next hour, from a stream that arrives out of order |
+| **Approach** | One definition of demand for training and serving, and a model that must beat simple rules to go live |
+| **Built with** | Kafka, Spark Structured Streaming, LightGBM, MLflow, Postgres, FastAPI, Docker Compose |
+| **Tested on** | Three months the model had not seen, for all 263 zones |
+
 ## Results
 
 Backtest over April, May and June 2026. For each month the model is trained only on earlier data,
 then predicts every 15 minutes for all 263 zones. Error is WAPE: total absolute error divided by
 total pickups.
 
+![This model has 24.6% error against 27.1% for the best simple rule](docs/errors.png)
+
 | | 15 min | 30 min | 45 min | 60 min | All |
 |---|---|---|---|---|---|
-| **curbcast** | **23.8%** | **24.4%** | **24.9%** | **25.2%** | **24.6%** |
+| **This model** | **23.8%** | **24.4%** | **24.9%** | **25.2%** | **24.6%** |
 | Four-week average, scaled to today | 26.7% | 27.0% | 27.2% | 27.4% | 27.1% |
 | Four-week average | 28.8% | 28.8% | 28.8% | 28.8% | 28.8% |
 | Last window | 29.0% | 32.1% | 34.8% | 37.6% | 33.4% |
@@ -32,7 +48,7 @@ The noise floor is what a perfect forecast would still get wrong if pickups arri
 rule, and roughly a third of the gap between that rule and the floor.
 
 Settings were chosen on the last two weeks of March, before the test months. Reproduce the table
-with `curbcast history && curbcast backtest` (about five minutes on a laptop).
+with `nyc-taxi-forecast history && nyc-taxi-forecast backtest` (about five minutes on a laptop).
 
 ## Run it
 
@@ -51,6 +67,10 @@ docker compose run --rm cli replay --start 2026-06-30 --hours 17.5 --speed 1800
 curl 'localhost:8000/v1/forecasts/busiest?limit=3'
 curl localhost:8000/v1/forecasts/161
 ```
+
+A reply from a model trained and served on a laptop, cut to two zones:
+
+<img src="docs/api.png" width="600" alt="The API's forecast for the two busiest zones">
 
 In that replay, the 5,326 zone-windows the stream stored matched the batch counts exactly.
 
@@ -79,6 +99,18 @@ compared on data it was trained on.
 **Gaps are not zeros.** A zone with no row had no pickups. A window with no rows at all is
 unknown, and the API returns 503 if one falls in the last hour. The year has one such gap: the
 hour skipped by daylight saving on 8 March.
+
+## Where things are
+
+| Path | What it does |
+|---|---|
+| [`src/nyc_taxi_forecast/demand.py`](src/nyc_taxi_forecast/demand.py) | Counts pickups, in batch and from the stream |
+| [`src/nyc_taxi_forecast/features.py`](src/nyc_taxi_forecast/features.py) | What the model sees |
+| [`src/nyc_taxi_forecast/model.py`](src/nyc_taxi_forecast/model.py) | Training, backtesting and the rule for going live |
+| [`src/nyc_taxi_forecast/store.py`](src/nyc_taxi_forecast/store.py) | Stored counts |
+| [`src/nyc_taxi_forecast/api.py`](src/nyc_taxi_forecast/api.py) | The forecast API |
+| [`src/nyc_taxi_forecast/replay.py`](src/nyc_taxi_forecast/replay.py) | Sends old trips through Kafka |
+| [`docs/figures.py`](docs/figures.py) | Draws the charts above |
 
 ## Limits
 

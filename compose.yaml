@@ -1,9 +1,9 @@
 x-app: &app
   build: .
-  image: curbcast
+  image: nyc-taxi-forecast
   environment:
-    CURBCAST_BROKERS: kafka:9092
-    CURBCAST_DATABASE: postgresql+psycopg://curbcast:curbcast@postgres/curbcast
+    TAXI_BROKERS: kafka:9092
+    TAXI_DATABASE: postgresql+psycopg://taxi:taxi@postgres/taxi
   volumes: ["state:/state", "./data/raw:/state/data/raw:ro"]
   depends_on:
     postgres: { condition: service_healthy }
@@ -30,10 +30,10 @@ services:
 
   postgres:
     image: postgres:17-alpine
-    environment: { POSTGRES_USER: curbcast, POSTGRES_PASSWORD: curbcast } # local use only
+    environment: { POSTGRES_USER: taxi, POSTGRES_PASSWORD: taxi } # local use only
     volumes: ["postgres:/var/lib/postgresql/data"]
     healthcheck:
-      test: pg_isready -U curbcast
+      test: pg_isready -U taxi
       interval: 2s
       retries: 20
 

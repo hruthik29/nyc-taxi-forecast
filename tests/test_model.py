@@ -8,8 +8,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from curbcast import model
-from curbcast.features import HORIZONS, MIN_HISTORY, Panel
+from nyc_taxi_forecast import model
+from nyc_taxi_forecast.features import HORIZONS, MIN_HISTORY, Panel
 
 
 @pytest.fixture(autouse=True)

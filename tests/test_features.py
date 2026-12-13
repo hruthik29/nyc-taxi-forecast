@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from conftest import make_panel, to_counts
 
-from curbcast.features import DAY, HORIZONS, MIN_HISTORY, NAMES, STEP, WEEK, Panel, build
+from nyc_taxi_forecast.features import DAY, HORIZONS, MIN_HISTORY, NAMES, STEP, WEEK, Panel, build
 
 
 @pytest.mark.parametrize("horizon", HORIZONS)

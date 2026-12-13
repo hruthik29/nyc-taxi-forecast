@@ -34,5 +34,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t curbcast .
-      - run: docker run --rm curbcast --help
+      - run: docker build -t nyc-taxi-forecast .
+      - run: docker run --rm nyc-taxi-forecast --help

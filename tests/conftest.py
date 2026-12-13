@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from curbcast.features import MIN_HISTORY, Panel
+from nyc_taxi_forecast.features import MIN_HISTORY, Panel
 
 
 def make_panel(windows: int, seed: int = 0) -> Panel:

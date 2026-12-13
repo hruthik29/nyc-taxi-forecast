@@ -14,9 +14,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from curbcast import demand
-from curbcast.replay import create_topic, replay
-from curbcast.store import Store
+from nyc_taxi_forecast import demand
+from nyc_taxi_forecast.replay import create_topic, replay
+from nyc_taxi_forecast.store import Store
 
 BROKERS = os.environ.get("TEST_KAFKA", "")
 pytestmark = pytest.mark.skipif(not BROKERS, reason="TEST_KAFKA is not set")

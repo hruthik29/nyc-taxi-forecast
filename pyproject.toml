@@ -1,5 +1,5 @@
 [project]
-name = "curbcast"
+name = "nyc-taxi-forecast"
 version = "0.1.0"
 description = "Taxi demand forecasts per NYC zone, from a Kafka stream to a served model"
 readme = "README.md"
@@ -24,14 +24,14 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27"]
 
 [project.scripts]
-curbcast = "curbcast.cli:main"
+nyc-taxi-forecast = "nyc_taxi_forecast.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/curbcast"]
+packages = ["src/nyc_taxi_forecast"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -44,9 +44,12 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.mypy]
 strict = true
-packages = ["curbcast"]
+packages = ["nyc_taxi_forecast"]
 
 [[tool.mypy.overrides]]
 module = ["lightgbm.*", "pandas.*", "pyarrow.*", "mlflow.*", "confluent_kafka.*", "pyspark.*", "scipy.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
+
+[tool.ruff.lint.per-file-ignores]
+"docs/figures.py" = ["E501"]

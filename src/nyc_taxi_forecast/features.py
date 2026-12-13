@@ -13,7 +13,7 @@ import numpy.typing as npt
 import pandas as pd
 from pandas.tseries.holiday import USFederalHolidayCalendar
 
-from curbcast.zones import ZONE_IDS
+from nyc_taxi_forecast.zones import ZONE_IDS
 
 Floats = npt.NDArray[np.float32]
 Ints = npt.NDArray[np.int64]

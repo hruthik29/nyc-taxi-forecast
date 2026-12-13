@@ -11,9 +11,9 @@ from conftest import to_counts
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 
-from curbcast.api import Forecaster, create_app
-from curbcast.features import MIN_HISTORY, NAMES, STEP, Floats, Panel
-from curbcast.store import Store
+from nyc_taxi_forecast.api import Forecaster, create_app
+from nyc_taxi_forecast.features import MIN_HISTORY, NAMES, STEP, Floats, Panel
+from nyc_taxi_forecast.store import Store
 
 
 class LastWindow:

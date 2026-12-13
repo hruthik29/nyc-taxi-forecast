@@ -9,6 +9,6 @@ ZONE_IDS = list(range(1, 264))  # 264 and 265 mean "unknown" and "outside NYC"
 
 
 def names() -> dict[int, str]:
-    with files("curbcast").joinpath("zones.csv").open(encoding="utf-8") as f:
+    with files("nyc_taxi_forecast").joinpath("zones.csv").open(encoding="utf-8") as f:
         rows = {int(r["LocationID"]): f"{r['Zone']}, {r['Borough']}" for r in csv.DictReader(f)}
     return {z: rows[z] for z in ZONE_IDS}
