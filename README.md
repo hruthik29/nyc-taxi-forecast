@@ -1,6 +1,6 @@
-# nyc-taxi-forecast
+# NYC Taxi Forecast
 
-[![ci](https://github.com/hruthik29/nyc-taxi-forecast/actions/workflows/ci.yml/badge.svg)](https://github.com/hruthik29/nyc-taxi-forecast/actions/workflows/ci.yml)
+[![ci](https://github.com/hruthik29/NYCTaxiForecast/actions/workflows/ci.yml/badge.svg)](https://github.com/hruthik29/NYCTaxiForecast/actions/workflows/ci.yml)
 
 Forecasts yellow taxi pickups for each New York taxi zone over the next hour, in 15-minute steps.
 Pickups arrive through Kafka, Spark counts them, and an API serves forecasts from a LightGBM
